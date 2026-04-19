@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard pengelolaan keuangan pribadi - Kelola gaji dan pengeluaran bulanan Anda dengan mudah">
+    <title>FinTrack — Dashboard Keuangan Pribadi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Notification Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <span class="logo-text">FinTrack</span>
+            </div>
+            <button class="sidebar-close" id="sidebar-close" aria-label="Tutup sidebar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-section="dashboard" id="nav-dashboard">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-section="expenses" id="nav-expenses">
+                <i class="fas fa-receipt"></i>
+                <span>Pengeluaran</span>
+            </a>
+            <a href="#" class="nav-item" data-section="categories" id="nav-categories">
+                <i class="fas fa-tags"></i>
+                <span>Kategori</span>
+            </a>
+            <a href="#" class="nav-item" data-section="history" id="nav-history">
+                <i class="fas fa-clock-rotate-left"></i>
+                <span>Riwayat</span>
+            </a>
+            <a href="#" class="nav-item" data-section="settings" id="nav-settings">
+                <i class="fas fa-gear"></i>
+                <span>Pengaturan</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="savings-widget">
+                <div class="savings-label">
+                    <i class="fas fa-piggy-bank"></i>
+                    <span>Target Tabungan</span>
+                </div>
+                <div class="savings-progress-bar">
+                    <div class="savings-fill" id="sidebar-savings-fill" style="width: 0%"></div>
+                </div>
+                <p class="savings-info" id="sidebar-savings-info">Rp 0 / Rp 0</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="topbar-info">
+                <h1 class="page-title" id="page-title">Dashboard</h1>
+                <p class="page-subtitle" id="page-subtitle">Ringkasan keuangan Anda bulan ini</p>
+            </div>
+            <div class="topbar-actions">
+                <button class="btn btn-primary btn-add-expense" id="btn-quick-add" title="Tambah Pengeluaran">
+                    <i class="fas fa-plus"></i>
+                    <span>Tambah</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ================================================ -->
+        <!-- SECTION: Dashboard -->
+        <!-- ================================================ -->
+        <section class="content-section active" id="section-dashboard">
+            <!-- Summary Cards -->
+            <div class="summary-cards">
+                <div class="card summary-card card-income" id="card-income">
+                    <div class="card-icon">
+                        <i class="fas fa-arrow-down"></i>
+                    </div>
+                    <div class="card-info">
+                        <p class="card-label">Total Gaji</p>
+                        <h2 class="card-value" id="dashboard-income">Rp 0</h2>
+                    </div>
+                </div>
+                <div class="card summary-card card-expense" id="card-expense">
+                    <div class="card-icon">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <div class="card-info">
+                        <p class="card-label">Total Pengeluaran</p>
+                        <h2 class="card-value" id="dashboard-expense">Rp 0</h2>
+                    </div>
+                </div>
+                <div class="card summary-card card-balance" id="card-balance">
+                    <div class="card-icon">
+                        <i class="fas fa-scale-balanced"></i>
+                    </div>
+                    <div class="card-info">
+                        <p class="card-label">Sisa Saldo</p>
+                        <h2 class="card-value" id="dashboard-balance">Rp 0</h2>
+                    </div>
+                </div>
+                <div class="card summary-card card-savings" id="card-savings">
+                    <div class="card-icon">
+                        <i class="fas fa-piggy-bank"></i>
+                    </div>
+                    <div class="card-info">
+                        <p class="card-label">Tabungan</p>
+                        <h2 class="card-value" id="dashboard-savings">Rp 0</h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budget Progress -->
+            <div class="card budget-progress-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-line"></i> Progres Anggaran</h3>
+                    <span class="budget-percentage" id="budget-percentage">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="budget-progress-bar">
+                        <div class="progress-fill" id="budget-progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="budget-labels">
+                    <span>Terpakai: <strong id="budget-used">Rp 0</strong></span>
+                    <span>Tersisa: <strong id="budget-remaining">Rp 0</strong></span>
+                </div>
+            </div>
+
+            <!-- Warning Banner -->
+            <div class="warning-banner hidden" id="warning-banner">
+                <i class="fas fa-triangle-exclamation"></i>
+                <div class="warning-content">
+                    <strong>Peringatan!</strong>
+                    <p id="warning-message">Pengeluaran Anda telah melebihi gaji bulanan!</p>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-pie"></i> Pengeluaran per Kategori</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="pie-chart"></canvas>
+                        <p class="chart-empty hidden" id="pie-chart-empty">Belum ada data pengeluaran</p>
+                    </div>
+                </div>
+                <div class="card category-breakdown-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-list-ul"></i> Rincian Kategori</h3>
+                    </div>
+                    <div class="category-breakdown-list" id="category-breakdown-list">
+                        <p class="chart-empty">Belum ada data</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="card recent-transactions-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-clock"></i> Transaksi Terakhir</h3>
+                    <a href="#" class="view-all-link" id="view-all-transactions">Lihat Semua</a>
+                </div>
+                <div class="transactions-list" id="recent-transactions-list">
+                    <p class="empty-state">Belum ada transaksi</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================ -->
+        <!-- SECTION: Pengeluaran -->
+        <!-- ================================================ -->
+        <section class="content-section" id="section-expenses">
+            <div class="card expense-form-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-plus-circle"></i> Tambah Pengeluaran</h3>
+                </div>
+                <form id="expense-form" class="expense-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="expense-name">Nama Pengeluaran <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-pen"></i>
+                                <input type="text" id="expense-name" placeholder="Contoh: Makan siang" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-category">Kategori <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-tag"></i>
+                                <select id="expense-category" required>
+                                    <option value="">Pilih Kategori</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-amount">Nominal (Rp) <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <span class="input-prefix">Rp</span>
+                                <input type="text" id="expense-amount" placeholder="0" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-date">Tanggal <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-calendar"></i>
+                                <input type="date" id="expense-date" required>
+                            </div>
+                        </div>
+                        <div class="form-group form-group-full">
+                            <label for="expense-note">Catatan (Opsional)</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-sticky-note"></i>
+                                <input type="text" id="expense-note" placeholder="Tambahkan catatan...">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="reset" class="btn btn-ghost" id="expense-form-reset">
+                            <i class="fas fa-rotate-left"></i> Reset
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="expense-form-submit">
+                            <i class="fas fa-plus"></i> Tambah Pengeluaran
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Expense List -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-list"></i> Daftar Pengeluaran</h3>
+                    <div class="list-actions">
+                        <button class="btn btn-small btn-ghost" id="btn-export-csv" title="Export CSV">
+                            <i class="fas fa-file-csv"></i> Export
+                        </button>
+                    </div>
+                </div>
+                <div class="expense-list" id="expense-list">
+                    <p class="empty-state">Belum ada pengeluaran yang ditambahkan</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================ -->
+        <!-- SECTION: Kategori -->
+        <!-- ================================================ -->
+        <section class="content-section" id="section-categories">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-folder-plus"></i> Tambah Kategori Baru</h3>
+                </div>
+                <form id="category-form" class="category-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="category-name">Nama Kategori</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-tag"></i>
+                                <input type="text" id="category-name" placeholder="Nama kategori baru" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="category-icon">Ikon</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-icons"></i>
+                                <select id="category-icon">
+                                    <option value="fa-utensils">🍽️ Makanan</option>
+                                    <option value="fa-bus">🚌 Transportasi</option>
+                                    <option value="fa-bolt">⚡ Utilitas</option>
+                                    <option value="fa-credit-card">💳 Pembayaran</option>
+                                    <option value="fa-gamepad">🎮 Hiburan</option>
+                                    <option value="fa-piggy-bank">🐷 Tabungan</option>
+                                    <option value="fa-shirt">👕 Pakaian</option>
+                                    <option value="fa-heart-pulse">❤️ Kesehatan</option>
+                                    <option value="fa-graduation-cap">🎓 Pendidikan</option>
+                                    <option value="fa-gift">🎁 Hadiah</option>
+                                    <option value="fa-house">🏠 Rumah</option>
+                                    <option value="fa-ellipsis">⋯ Lainnya</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="category-color">Warna</label>
+                            <div class="input-wrapper color-input-wrapper">
+                                <input type="color" id="category-color" value="#00e5ff">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="category-form-submit">
+                            <i class="fas fa-plus"></i> Tambah
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-list-check"></i> Daftar Kategori</h3>
+                </div>
+                <div class="category-list" id="category-list">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================ -->
+        <!-- SECTION: Riwayat -->
+        <!-- ================================================ -->
+        <section class="content-section" id="section-history">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-filter"></i> Filter Riwayat</h3>
+                </div>
+                <div class="filter-bar">
+                    <div class="form-group">
+                        <label for="filter-date-start">Dari Tanggal</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-calendar"></i>
+                            <input type="date" id="filter-date-start">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="filter-date-end">Sampai Tanggal</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-calendar"></i>
+                            <input type="date" id="filter-date-end">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="filter-category">Kategori</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-tag"></i>
+                            <select id="filter-category">
+                                <option value="">Semua Kategori</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="btn-apply-filter">
+                        <i class="fas fa-search"></i> Terapkan
+                    </button>
+                    <button class="btn btn-ghost" id="btn-clear-filter">
+                        <i class="fas fa-rotate-left"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-clock-rotate-left"></i> Riwayat Transaksi</h3>
+                    <button class="btn btn-small btn-ghost" id="btn-export-history-csv" title="Export CSV">
+                        <i class="fas fa-file-csv"></i> Export
+                    </button>
+                </div>
+                <div class="history-list" id="history-list">
+                    <p class="empty-state">Belum ada riwayat transaksi</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================ -->
+        <!-- SECTION: Pengaturan -->
+        <!-- ================================================ -->
+        <section class="content-section" id="section-settings">
+            <div class="settings-grid">
+                <!-- Salary Setting -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-money-bill-wave"></i> Pengaturan Gaji</h3>
+                    </div>
+                    <div class="setting-body">
+                        <div class="form-group">
+                            <label for="salary-input">Gaji Bulanan</label>
+                            <div class="input-wrapper">
+                                <span class="input-prefix">Rp</span>
+                                <input type="text" id="salary-input" placeholder="Masukkan gaji bulanan">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" id="btn-save-salary">
+                            <i class="fas fa-save"></i> Simpan Gaji
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Savings Target -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-bullseye"></i> Target Tabungan</h3>
+                    </div>
+                    <div class="setting-body">
+                        <div class="form-group">
+                            <label for="savings-target-input">Target Tabungan Bulanan</label>
+                            <div class="input-wrapper">
+                                <span class="input-prefix">Rp</span>
+                                <input type="text" id="savings-target-input" placeholder="Masukkan target tabungan">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" id="btn-save-savings-target">
+                            <i class="fas fa-save"></i> Simpan Target
+                        </button>
+                        <div class="savings-progress-section" id="savings-progress-section">
+                            <div class="savings-progress-bar large">
+                                <div class="savings-fill" id="settings-savings-fill" style="width: 0%"></div>
+                            </div>
+                            <p class="savings-detail" id="settings-savings-detail">Tabungan: Rp 0 dari target Rp 0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Spending Alert -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-bell"></i> Notifikasi</h3>
+                    </div>
+                    <div class="setting-body">
+                        <div class="toggle-row">
+                            <label for="toggle-overspend">Peringatan melebihi gaji</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggle-overspend" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-row">
+                            <label for="toggle-spending-alert">Notifikasi belanja boros (&gt;80%)</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggle-spending-alert" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Management -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-database"></i> Manajemen Data</h3>
+                    </div>
+                    <div class="setting-body">
+                        <p class="setting-desc">Hapus semua data pengeluaran dan kembalikan ke pengaturan awal.</p>
+                        <div class="data-actions">
+                            <button class="btn btn-danger" id="btn-reset-expenses">
+                                <i class="fas fa-trash"></i> Reset Pengeluaran
+                            </button>
+                            <button class="btn btn-danger" id="btn-reset-all">
+                                <i class="fas fa-bomb"></i> Reset Semua Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal: Edit Expense -->
+    <div class="modal-overlay hidden" id="modal-edit-expense">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-pen-to-square"></i> Edit Pengeluaran</h3>
+                <button class="modal-close" id="modal-edit-close" aria-label="Tutup modal">&times;</button>
+            </div>
+            <form id="edit-expense-form" class="expense-form">
+                <input type="hidden" id="edit-expense-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="edit-expense-name">Nama Pengeluaran</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-pen"></i>
+                            <input type="text" id="edit-expense-name" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-expense-category">Kategori</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-tag"></i>
+                            <select id="edit-expense-category" required></select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-expense-amount">Nominal (Rp)</label>
+                        <div class="input-wrapper">
+                            <span class="input-prefix">Rp</span>
+                            <input type="text" id="edit-expense-amount" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-expense-date">Tanggal</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-calendar"></i>
+                            <input type="date" id="edit-expense-date" required>
+                        </div>
+                    </div>
+                    <div class="form-group form-group-full">
+                        <label for="edit-expense-note">Catatan</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-sticky-note"></i>
+                            <input type="text" id="edit-expense-note">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-ghost" id="btn-cancel-edit">Batal</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Edit Category -->
+    <div class="modal-overlay hidden" id="modal-edit-category">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-pen-to-square"></i> Edit Kategori</h3>
+                <button class="modal-close" id="modal-cat-edit-close" aria-label="Tutup modal">&times;</button>
+            </div>
+            <form id="edit-category-form">
+                <input type="hidden" id="edit-category-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="edit-category-name">Nama Kategori</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-tag"></i>
+                            <input type="text" id="edit-category-name" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-category-color">Warna</label>
+                        <div class="input-wrapper color-input-wrapper">
+                            <input type="color" id="edit-category-color" value="#00e5ff">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-ghost" id="btn-cancel-cat-edit">Batal</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Dialog -->
+    <div class="modal-overlay hidden" id="modal-confirm">
+        <div class="modal modal-small">
+            <div class="modal-header">
+                <h3 id="confirm-title">Konfirmasi</h3>
+                <button class="modal-close" id="modal-confirm-close" aria-label="Tutup">&times;</button>
+            </div>
+            <p class="confirm-message" id="confirm-message">Apakah Anda yakin?</p>
+            <div class="form-actions">
+                <button class="btn btn-ghost" id="btn-confirm-cancel">Batal</button>
+                <button class="btn btn-danger" id="btn-confirm-yes">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
