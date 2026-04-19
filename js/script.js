@@ -18,7 +18,7 @@
     };
 
     const DEFAULT_CATEGORIES = [
-        { id: 'cat_makan', name: 'Makan', icon: 'fa-utensils', color: '#00e5ff', isDefault: true },
+        { id: 'cat_makan', name: 'bulanan', icon: 'fa-utensils', color: '#00e5ff', isDefault: true },
         { id: 'cat_transport', name: 'Transportasi', icon: 'fa-bus', color: '#7c4dff', isDefault: true },
         { id: 'cat_tagihan', name: 'Tagihan', icon: 'fa-bolt', color: '#ffab00', isDefault: true },
         { id: 'cat_cicilan', name: 'Cicilan / Hutang', icon: 'fa-credit-card', color: '#ff5252', isDefault: true },
